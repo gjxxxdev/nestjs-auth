@@ -10,7 +10,7 @@ import {
   IsEnum,
   IsInt,
 } from 'class-validator';
-import { Type } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 
 /**
  * @description 建立金幣儲值包的請求 DTO
@@ -65,13 +65,16 @@ export class CreateCoinPackRequestDto {
    * @example 90
    */
   @ApiProperty({
-    description: '基礎金幣數量，最少 10 枚',
+    description: '基礎金幣數量，必須為 0 或正整數',
     example: 90,
+    minimum: 0,
   })
   @IsNotEmpty({ message: '基礎金幣數量不能為空' })
-  @Type(() => Number)
+  @Transform(({ value }) =>
+    typeof value === 'string' && value.trim() !== '' ? Number(value) : value,
+  )
   @IsInt({ message: '基礎金幣數量必須為整數' })
-  @Min(10, { message: '基礎金幣數量最少為 10 枚' })
+  @Min(0, { message: '基礎金幣數量不能為負數' })
   amount: number;
 
   /**
