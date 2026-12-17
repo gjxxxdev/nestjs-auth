@@ -8,8 +8,9 @@ import {
   IsString,
   MaxLength,
   Min,
+  ValidateIf,
 } from 'class-validator';
-import { Type } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 
 /**
  * @description 管理員更新金幣儲值包的請求 DTO。
@@ -57,11 +58,18 @@ export class UpdateCoinPackAdminRequestDto {
   @IsEnum(['TWD', 'USD', 'JPY'], { message: 'currency 只能為 TWD、USD 或 JPY' })
   currency?: string;
 
-  @ApiPropertyOptional({ description: '基礎金幣數量；已有交易紀錄時不可修改', example: 90 })
-  @IsOptional()
-  @Type(() => Number)
-  @IsInt({ message: 'amount 必須為整數' })
-  @Min(10, { message: 'amount 最少為 10' })
+  @ApiPropertyOptional({
+    description: '基礎金幣數量，必須為 0 或正整數。已有交易紀錄時不可修改',
+    example: 90,
+    minimum: 0,
+  })
+  @ValidateIf((_dto, value) => value !== undefined)
+  @IsNotEmpty({ message: '基礎金幣數量不能為空' })
+  @Transform(({ value }) =>
+    typeof value === 'string' && value.trim() !== '' ? Number(value) : value,
+  )
+  @IsInt({ message: '基礎金幣數量必須為整數' })
+  @Min(0, { message: '基礎金幣數量不能為負數' })
   amount?: number;
 
   @ApiPropertyOptional({ description: '贈送金幣數量；已有交易紀錄時不可修改', example: 5 })
