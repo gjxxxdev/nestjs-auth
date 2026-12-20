@@ -41,11 +41,18 @@ export class UpdateCoinPackAdminRequestDto {
   @IsInt({ message: 'sort_order 必須為整數' })
   sort_order?: number;
 
-  @ApiPropertyOptional({ description: '商品價格；已有交易紀錄時不可修改', example: 90.99 })
-  @IsOptional()
-  @Type(() => Number)
-  @IsNumber({ allowInfinity: false, allowNaN: false }, { message: 'price 必須為有效的數字' })
-  @Min(0.01, { message: 'price 必須大於 0' })
+  @ApiPropertyOptional({
+    description: '商品價格，必須大於或等於 0。已有交易紀錄時不可修改',
+    example: 90.99,
+    minimum: 0,
+  })
+  @ValidateIf((_dto, value) => value !== undefined)
+  @IsNotEmpty({ message: '商品價格不能為空' })
+  @Transform(({ value }) =>
+    typeof value === 'string' && value.trim() !== '' ? Number(value) : value,
+  )
+  @IsNumber({ allowInfinity: false, allowNaN: false }, { message: '商品價格必須為有效的數字' })
+  @Min(0, { message: '商品價格不能為負數' })
   price?: number;
 
   @ApiPropertyOptional({
