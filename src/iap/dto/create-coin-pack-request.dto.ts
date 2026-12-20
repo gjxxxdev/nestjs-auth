@@ -97,13 +97,16 @@ export class CreateCoinPackRequestDto {
    * @example 90.99
    */
   @ApiProperty({
-    description: '商品價格，必須大於 0',
+    description: '商品價格，必須大於或等於 0',
     example: 90.99,
+    minimum: 0,
   })
   @IsNotEmpty({ message: '商品價格不能為空' })
-  @Type(() => Number)
+  @Transform(({ value }) =>
+    typeof value === 'string' && value.trim() !== '' ? Number(value) : value,
+  )
   @IsNumber({ allowInfinity: false, allowNaN: false }, { message: '商品價格必須為有效的數字' })
-  @Min(0.01, { message: '商品價格必須大於 0' })
+  @Min(0, { message: '商品價格不能為負數' })
   price: number;
 
   /**
